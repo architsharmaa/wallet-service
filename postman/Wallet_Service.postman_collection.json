@@ -1,0 +1,845 @@
+{
+	"info": {
+		"_postman_id": "wallet-service-collection",
+		"name": "Wallet Service - Transaction Engine",
+		"description": "Complete API collection for Wallet Service microservice. All mutating operations require Idempotency-Key header.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the service is running"
+					},
+					"response": []
+				}
+			],
+			"description": "Service health check endpoints"
+		},
+		{
+			"name": "Pricing Module",
+			"item": [
+				{
+					"name": "Get All Pricing",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/pricing",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"pricing"
+							]
+						},
+						"description": "Get all active pricing bundles"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Pricing by Asset",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/pricing?asset=GOLD&currency=INR",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"pricing"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "GOLD",
+									"description": "Asset type code (GOLD, DIAMOND)"
+								},
+								{
+									"key": "currency",
+									"value": "INR",
+									"description": "Currency code"
+								}
+							]
+						},
+						"description": "Get active pricing bundles filtered by asset type and currency"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Diamond Pricing",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/pricing?asset=DIAMOND&currency=INR",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"pricing"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "DIAMOND"
+								},
+								{
+									"key": "currency",
+									"value": "INR"
+								}
+							]
+						},
+						"description": "Get pricing for DIAMOND asset"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for managing and retrieving pricing bundles"
+		},
+		{
+			"name": "Payment Module",
+			"item": [
+				{
+					"name": "Initiate Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "payment-{{$timestamp}}-{{$randomInt}}",
+								"description": "Required: Unique idempotency key for this payment"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"pricingId\": \"{{pricing_id}}\",\n  \"provider\": \"stripe\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payments"
+							]
+						},
+						"description": "Initiate a payment transaction. Requires Idempotency-Key header. This will automatically credit the user's wallet upon success."
+					},
+					"response": []
+				},
+				{
+					"name": "Initiate Payment (Gold 500)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "payment-gold500-{{$timestamp}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"pricingId\": \"{{gold_pricing_500_id}}\",\n  \"provider\": \"stripe\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payments"
+							]
+						},
+						"description": "Initiate payment for 500 Gold Coins bundle"
+					},
+					"response": []
+				},
+				{
+					"name": "Initiate Payment (Diamond 100)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "payment-diamond100-{{$timestamp}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"pricingId\": \"{{diamond_pricing_100_id}}\",\n  \"provider\": \"razorpay\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payments"
+							]
+						},
+						"description": "Initiate payment for 100 Diamonds bundle"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for handling payment transactions"
+		},
+		{
+			"name": "Wallet Module",
+			"item": [
+				{
+					"name": "Get Wallet Balance",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallets/{{user_id}}?asset=GOLD",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"{{user_id}}"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "GOLD",
+									"description": "Asset type code"
+								}
+							]
+						},
+						"description": "Get current wallet balance for a user's asset type"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Wallet Balance (Diamond)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallets/{{user_id}}?asset=DIAMOND",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"{{user_id}}"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "DIAMOND"
+								}
+							]
+						},
+						"description": "Get Diamond wallet balance"
+					},
+					"response": []
+				},
+				{
+					"name": "Spend Credits",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "spend-{{$timestamp}}-{{$randomInt}}",
+								"description": "Required: Unique idempotency key"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"100\",\n  \"referenceId\": \"purchase-123\",\n  \"description\": \"Purchase in-game item\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/wallets/spend",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"spend"
+							]
+						},
+						"description": "Deduct credits from user wallet (spending). Requires Idempotency-Key header."
+					},
+					"response": []
+				},
+				{
+					"name": "Spend Credits (Small Amount)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "spend-small-{{$timestamp}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"50\",\n  \"description\": \"Small purchase\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/wallets/spend",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"spend"
+							]
+						},
+						"description": "Spend 50 Gold credits"
+					},
+					"response": []
+				},
+				{
+					"name": "Credit Wallet (Bonus)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "credit-{{$timestamp}}-{{$randomInt}}",
+								"description": "Required: Unique idempotency key"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"50\",\n  \"referenceId\": \"referral-456\",\n  \"description\": \"Referral bonus\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/wallets/credit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"credit"
+							]
+						},
+						"description": "Add credits to user wallet (bonus/reward). Requires Idempotency-Key header."
+					},
+					"response": []
+				},
+				{
+					"name": "Credit Wallet (Reward)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "reward-{{$timestamp}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"25\",\n  \"referenceId\": \"milestone-complete\",\n  \"description\": \"Level completion reward\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/wallets/credit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"credit"
+							]
+						},
+						"description": "Credit wallet with reward"
+					},
+					"response": []
+				},
+				{
+					"name": "Spend Credits (Insufficient Balance Test)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Idempotency-Key",
+								"value": "spend-insufficient-{{$timestamp}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"999999999\",\n  \"description\": \"Test insufficient balance\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/wallets/spend",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"spend"
+							]
+						},
+						"description": "Test error handling for insufficient balance"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for managing wallet balances and credit operations"
+		},
+		{
+			"name": "Transaction History",
+			"item": [
+				{
+					"name": "Get Transaction History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallets/{{user_id}}/transactions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"{{user_id}}",
+								"transactions"
+							]
+						},
+						"description": "Get all transaction history for a user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Transaction History (Filtered by Asset)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallets/{{user_id}}/transactions?asset=GOLD&limit=20&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"{{user_id}}",
+								"transactions"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "GOLD",
+									"description": "Filter by asset type"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Number of records to return (max 100)"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Pagination offset"
+								}
+							]
+						},
+						"description": "Get transaction history filtered by asset type with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Transaction History (Diamond)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallets/{{user_id}}/transactions?asset=DIAMOND&limit=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"wallets",
+								"{{user_id}}",
+								"transactions"
+							],
+							"query": [
+								{
+									"key": "asset",
+									"value": "DIAMOND"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get Diamond transaction history"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for retrieving transaction history and audit records"
+		},
+		{
+			"name": "Test Scenarios",
+			"item": [
+				{
+					"name": "Complete Flow: Top-Up and Spend",
+					"item": [
+						{
+							"name": "1. Get Pricing",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Save pricing ID for next request",
+											"if (pm.response.code === 200) {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.length > 0) {",
+											"        pm.environment.set('pricing_id', jsonData.data[0].id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/pricing?asset=GOLD",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"pricing"
+									],
+									"query": [
+										{
+											"key": "asset",
+											"value": "GOLD"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2. Initiate Payment",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Idempotency-Key",
+										"value": "flow-topup-{{$timestamp}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"pricingId\": \"{{pricing_id}}\",\n  \"provider\": \"stripe\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/payments",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "3. Check Wallet Balance",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/wallets/{{user_id}}?asset=GOLD",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"wallets",
+										"{{user_id}}"
+									],
+									"query": [
+										{
+											"key": "asset",
+											"value": "GOLD"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "4. Spend Credits",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Idempotency-Key",
+										"value": "flow-spend-{{$timestamp}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"100\",\n  \"description\": \"Purchase from top-up flow\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/wallets/spend",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"wallets",
+										"spend"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "5. View Transaction History",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/wallets/{{user_id}}/transactions?asset=GOLD",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"wallets",
+										"{{user_id}}",
+										"transactions"
+									],
+									"query": [
+										{
+											"key": "asset",
+											"value": "GOLD"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Complete end-to-end flow: Get pricing → Top-up → Check balance → Spend → View history"
+				},
+				{
+					"name": "Idempotency Test",
+					"item": [
+						{
+							"name": "First Request",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Idempotency-Key",
+										"value": "idempotency-test-12345"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"10\",\n  \"description\": \"Idempotency test\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/wallets/credit",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"wallets",
+										"credit"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Duplicate Request (Same Key)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Idempotency-Key",
+										"value": "idempotency-test-12345"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"assetTypeCode\": \"GOLD\",\n  \"amount\": \"10\",\n  \"description\": \"Idempotency test - duplicate\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/wallets/credit",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"wallets",
+										"credit"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Test idempotency: Send same request twice with same Idempotency-Key. Second request should return same result without creating duplicate transaction."
+				}
+			],
+			"description": "Pre-configured test scenarios and workflows"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
